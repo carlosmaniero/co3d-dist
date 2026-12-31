@@ -59,4 +59,6 @@ jobs:
             echo "No build artifacts found matching: ${{ matrix.assets }}"
             exit 1
           fi
-          gh release upload "${{ github.event.release.tag_name }}" "${files[@]}" --clobber
+          gh release upload "${{ github.event.release.tag_name }}" "${files[@]}" \
+            --repo "${{ github.repository }}" \
+            --clobber
