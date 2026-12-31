@@ -26,7 +26,7 @@ jobs:
             fi
             sleep 5
           done
-          tar -czf src.tar.gz src
+          tar --exclude='.git' --exclude='src/ui/vendor/wig/website' -czf src.tar.gz src
 
       - name: Upload source tarball
         uses: actions/upload-artifact@v4
