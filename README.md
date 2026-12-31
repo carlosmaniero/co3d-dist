@@ -12,13 +12,14 @@ Download the latest release from the [Releases](https://github.com/carlosmaniero
 
 * **Debian / Ubuntu (`.deb`):**
   ```bash
-  sudo apt install ./co3d_*.deb
+  curl -fLO https://github.com/carlosmaniero/co3d-dist/releases/latest/download/co3d-linux-x64.deb
+  sudo apt install ./co3d-linux-x64.deb
   ```
 * **AppImage (`.AppImage`):**
-  Make the file executable and run it:
   ```bash
-  chmod +x co3d-*.AppImage
-  ./co3d-*.AppImage
+  curl -fLO https://github.com/carlosmaniero/co3d-dist/releases/latest/download/co3d-linux-x64.AppImage
+  chmod +x co3d-linux-x64.AppImage
+  ./co3d-linux-x64.AppImage
   ```
 
 ### macOS

@@ -8,7 +8,35 @@ permissions:
   contents: write
 
 jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone co3d at release tag
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            rm -rf src
+            if git clone --recurse-submodules \
+              --branch "${{ github.event.release.tag_name }}" \
+              https://git.maniero.me/co3d src; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 5
+          done
+          tar -czf src.tar.gz src
+
+      - name: Upload source tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: co3d-src
+          path: src.tar.gz
+          retention-days: 1
+
   build:
+    needs: fetch
     strategy:
       fail-fast: false
       matrix:
@@ -26,12 +54,14 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - name: Clone co3d at release tag
+      - name: Download source tarball
+        uses: actions/download-artifact@v4
+        with:
+          name: co3d-src
+
+      - name: Extract source
         shell: bash
-        run: |
-          git clone --recurse-submodules \
-            --branch "${{ github.event.release.tag_name }}" \
-            https://git.maniero.me/co3d src
+        run: tar -xzf src.tar.gz
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
