@@ -1,0 +1,62 @@
+name: Build and Attach Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            build_cmd: npm run dist:linux
+            assets: "src/electron/dist/*.AppImage src/electron/dist/*.deb"
+          - os: macos-latest
+            build_cmd: npm run dist:mac
+            assets: "src/electron/dist/*.dmg src/electron/dist/*.zip"
+          - os: windows-latest
+            build_cmd: npm run dist:win
+            assets: "src/electron/dist/*.exe src/electron/dist/*.zip"
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Clone co3d at release tag
+        shell: bash
+        run: |
+          git clone --depth 1 --recurse-submodules \
+            --branch "${{ github.event.release.tag_name }}" \
+            https://git.maniero.me/co3d src
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: src/electron
+        run: npm ci
+
+      - name: Build Electron artifacts
+        working-directory: src/electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: ${{ matrix.build_cmd }}
+
+      - name: Upload assets to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          files=(${{ matrix.assets }})
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No build artifacts found matching: ${{ matrix.assets }}"
+            exit 1
+          fi
+          gh release upload "${{ github.event.release.tag_name }}" "${files[@]}" --clobber
