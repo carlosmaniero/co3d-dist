@@ -29,7 +29,7 @@ jobs:
       - name: Clone co3d at release tag
         shell: bash
         run: |
-          git clone --depth 1 --recurse-submodules \
+          git clone --recurse-submodules \
             --branch "${{ github.event.release.tag_name }}" \
             https://git.maniero.me/co3d src
 
